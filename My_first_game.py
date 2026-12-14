@@ -1,15 +1,16 @@
-import os                                               #module's initializing 
 import math as m
-import pygame
+import os  #module's initializing 
 import random
+from os.path import join
+
+import pygame
 from pygame import mixer
-from os.path import isfile,join 
+
                                                         #initializing the program 
 pygame.init()  
 pygame.display.set_caption("SPACE INVADER")  
                                                         #TITLE AND ICON
-BASE_DIR_1 = os.path.dirname(os.path.abspath(__file__))   #this line is used to get the directory of the file !!
-BASE_DIR = os.path.join(BASE_DIR_1, "Space-Invaders-Pygame-master")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))   #this line is used to get the directory of the file !!
 image=pygame.image.load(join(BASE_DIR,"ufo.png"))
 pygame.display.set_icon(image)                   
                                                          
@@ -17,8 +18,8 @@ WIDTH=1000                                              #game window size
 HEIGHT=800
 FPS=60
                                                         #creating the window for running the game
-window =pygame.display.set_mode((WIDTH,HEIGHT))
-bg=pygame.image.load(join(BASE_DIR,"back3.png"))
+window = pygame.display.set_mode((WIDTH,HEIGHT))
+bg = pygame.image.load(join(BASE_DIR,"back3.png"))
 #bg = pygame.transform.scale(bga, (WIDTH, HEIGHT))
 bg.fill((120, 100, 150), special_flags=pygame.BLEND_RGB_MULT)
                                                                 #main player character creation 
@@ -27,22 +28,21 @@ player_y=700
 def player(x,y):
     window.blit(playerimg,(x,y))
 
-Bas_dir = os.path.dirname(os.path.abspath(__file__))            #creating the enemy character 
-enemyimg=pygame.image.load(join(Bas_dir,"enemy.png"))
+enemyimg=pygame.image.load(join(BASE_DIR,"enemy.png"))
 # enemy_x=random.randint(0,936)
 # enemy_y=random.randint(50,200)
 # enemy_change_x=4.75
 # enemy_change_y=0
 
-bullet=pygame.image.load(join(Base_DIR,"bullet.png"))
+bullet=pygame.image.load(join(BASE_DIR,"bullet.png"))
 #bullet_x=0
 #bullet_y=700
 bullet_change_x=0
 bullet_change_y=6.95
 
-bullet_sound=mixer.Sound(join(base_DIR,'laser.wav'))
+bullet_sound=mixer.Sound(join(BASE_DIR,'laser.wav'))
 bullet_sound.set_volume(0.15) 
-collision_sound=mixer.Sound(join(base_DIR,'impact1.wav'))
+collision_sound=mixer.Sound(join(BASE_DIR,'impact1.wav'))
 collision_sound.set_volume(0.15)             
 #bullet_state="ready"
 
@@ -53,10 +53,7 @@ def enemy(x,y):
 
 def is_collision(enemy_x,enemy_y,bullet_x,bullet_y):                           #collision checking like by using distance logic 
     distance=m.sqrt((m.pow(enemy_x-bullet_x,2))+(m.pow(enemy_y-bullet_y,2)))
-    if distance<50:
-        return True
-    else:
-        return False
+    return distance < 50
 
 def score_display(score,x,y):  # score displaying fnc
     font=pygame.font.Font('freesansbold.ttf',30) 
@@ -98,7 +95,7 @@ def main(window,):                                                            # 
         enemy_change_y.append(40)
 
     while run:
-        clock.tick(FPS)                                             #for controling the the frames 
+        _ = clock.tick(FPS)                                             #for controling the the frames 
         for event in pygame.event.get():
             if event.type==pygame.QUIT:                             #for getting the list of commands
                 run=False
@@ -107,18 +104,16 @@ def main(window,):                                                            # 
                     changedvel=-5.5
                 if event.key==pygame.K_d:
                     changedvel=+5.5
-                if event.key==pygame.K_SPACE:                       #for bullet firing controls 
-                    if bullet_state == "ready":
-                        bullet_x = player_x
-                        bullet_y = 700
-                        bullet_state = "fire"
-                        bullet_sound.play()
-            if event.type==pygame.KEYUP:
-                if event.key==pygame.K_a or event.key==pygame.K_d:
-                    changedvel=0                  
+                if event.key==pygame.K_SPACE and bullet_state == "ready":                       #for bullet firing controls 
+                    bullet_x = player_x
+                    bullet_y = 700
+                    bullet_state = "fire"
+                    bullet_sound.play()
+            if event.type == pygame.KEYUP and  (event.key == pygame.K_a or event.key == pygame.K_d):
+                changedvel=0                  
         window.fill((0,0,0))
         window.blit(bg,(0,0))
-        player_x+=changedvel                                       #checking for boundary of spaceship so it does not go out of bounds
+        player_x += changedvel                                       #checking for boundary of spaceship so it does not go out of bounds
         if player_x<=0:                      
             player_x=0
         elif player_x>=936:
@@ -149,7 +144,7 @@ def main(window,):                                                            # 
                     bullet_y=700
                     bullet_state="ready" 
                     score+=1
-                    collision_sound.play()
+                    _ = collision_sound.play()
                     enemy_x[i]=random.randint(0,936)               #again giving them new position after the bullet has hit them 
                     enemy_y[i]=random.randint(50,200)
              if bullet_y <= 0:
@@ -157,7 +152,7 @@ def main(window,):                                                            # 
                 bullet_state = "ready"           
         player(player_x,player_y)
         for i in range(7):
-            enemy(enemy_x[i],enemy_y[i])
+            enemy(enemy_x[i], enemy_y[i])
         score_display(score,text_x,text_y)    
         pygame.display.update()
     pygame.quit()     
